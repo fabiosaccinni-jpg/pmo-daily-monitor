@@ -180,7 +180,7 @@ def get_data():
         except Exception as e:debug["checks"].append({"source":u,"error":str(e)[:220]})
     raise RuntimeError("Nessuna fonte HO utile accessibile; consultare source_debug")
 
-def calculate(data, source):
+def calculate(data, source, ratio_pmo=True):
     df=data.copy()
     df.columns=[str(c).lower().strip() for c in df.columns]
     df.date=pd.to_datetime(df.date,errors="coerce")
@@ -194,17 +194,38 @@ def calculate(data, source):
         # ROC on nonpositive adjusted futures prices is not meaningful; reject rather than silently adjust.
         raise ValueError("Prezzi non positivi nella serie: ROC PMO non calcolabile")
     roc=100*(df.close/df.close.shift(1)-1)
+    close_ema_basis=df.close
+    ratio_used=False
+    raw_path=Path("/tmp/HO_raw_only_during_run.csv")
+    if ratio_pmo and raw_path.exists():
+        raw=pd.read_csv(raw_path,parse_dates=["date"])
+        raw.columns=[str(c).lower().strip() for c in raw.columns]
+        raw=raw[["date","close"]].rename(columns={"close":"raw_close"})
+        df=df.merge(raw,on="date",how="left",validate="one_to_one")
+        if df.raw_close.notna().all():
+            # On a roll day rebase PREVIOUS close to the CURRENT contract.
+            # Unchanged contract days reduce to ordinary actual close/prev close.
+            adjustment=df.raw_close-df.close
+            aligned_prev=df.close.shift(1)+adjustment
+            roll_roc=100*(df.raw_close/aligned_prev-1)
+            valid=(aligned_prev.iloc[1:]>0).all() and (roll_roc.iloc[1:].abs()<60).all()
+            if valid:
+                roc=roll_roc
+                multiplicative=(1+roc/100).fillna(1)
+                cumlog=np.log(multiplicative).cumsum()
+                close_ema_basis=np.exp(cumlog-cumlog.iloc[-1])*float(df.raw_close.iloc[-1])
+                ratio_used=True
     pm=10*roc.ewm(alpha=2/35,adjust=False).mean().ewm(alpha=2/20,adjust=False).mean()
     sg=pm.ewm(span=10,adjust=False).mean()
-    ema8=df.close.ewm(span=8,adjust=False).mean()
+    ema8=close_ema_basis.ewm(span=8,adjust=False).mean()
     dp=pm.diff();d=pm-sg; dd=d.diff()
     cup=(pm>sg)&(pm.shift(1)<=sg.shift(1))
     cdn=(pm<sg)&(pm.shift(1)>=sg.shift(1))
     up=(dp>0)&(dp.shift(1)<=0)
     dn=(dp<0)&(dp.shift(1)>=0)
     x=pm.abs()>=2.5
-    df["sl"]=np.where(x,cup,up)&(df.close>ema8)
-    df["ss"]=np.where(x,cdn,dn)&(df.close<ema8)
+    df["sl"]=np.where(x,cup,up)&(close_ema_basis>ema8)
+    df["ss"]=np.where(x,cdn,dn)&(close_ema_basis<ema8)
     df["dl"]=(dd>0)&(dd.shift(1)<=0)
     df["ds"]=(dd<0)&(dd.shift(1)>=0)
     df["el"]=cdn|(dn&(pm<=sg))
@@ -271,7 +292,11 @@ def calculate(data, source):
         }
     report={
       "instrument":"HO","product":"NY Harbor ULSD Heating Oil",
-      "source":source,"preliminary":not source.get("roll_adjusted"),
+      "source":source,"preliminary":not source.get("roll_adjusted") or not ratio_used,
+      "pmo_roc_basis":("contract-consistent percentage changes from raw+roll-adjusted"
+          if ratio_used else "additive-roll-adjusted ROC; can distort PMO"),
+      "ema8_basis":("ratio-linked price" if ratio_used else "additive adjusted close"),
+      "p100_and_pnl_basis":"cash (difference) roll-adjusted OHLC",
       "start":START,"end":END,"first_record":df.date.iloc[0].date().isoformat(),
       "last_record":df.date.iloc[-1].date().isoformat(),"observations":len(df),
       "contract_gallons":42000,"model_quantity_gallons":SIZE,"quantity_label":"150 barili equivalenti = 6300 gal",
@@ -289,11 +314,20 @@ def calculate(data, source):
 def main():
     try:
         df,source,debug=get_data()
-        result=calculate(df,source)
+        baseline_additive=calculate(df,source,ratio_pmo=False)
+        result=calculate(df,source,ratio_pmo=True)
+        result["sensitivity_legacy_additive_pmo"]={
+            "pmo_roc_basis":baseline_additive["pmo_roc_basis"],
+            "models":{name:{k:v for k,v in model.items() if k not in ("trades","equity_curve")}
+              for name,model in baseline_additive["models"].items()}}
         (OUT/"ho_backtest.json").write_text(json.dumps(result,indent=2,ensure_ascii=False,default=str)+"\n")
         (OUT/"ho_backtest_summary.json").write_text(json.dumps({k:v for k,v in result.items() if k not in ["models","recent_bars"]}|
           {"models":{k:{j:x for j,x in v.items() if j not in ["trades","equity_curve"]} for k,v in result["models"].items()},
-           "recent_bars":result["recent_bars"]},indent=2,ensure_ascii=False,default=str)+"\n")
+           "recent_bars":result["recent_bars"],
+           "pmo_roc_basis":result["pmo_roc_basis"],
+           "ema8_basis":result["ema8_basis"],
+           "sensitivity_legacy_additive_pmo":result["sensitivity_legacy_additive_pmo"]
+          },indent=2,ensure_ascii=False,default=str)+"\n")
         alltrades=[]
         for v in result["models"].values():alltrades.extend(v["trades"])
         pd.DataFrame(alltrades).to_csv(OUT/"ho_backtest_trades.csv",index=False)

@@ -37,9 +37,20 @@ def download(ticker):
                     data.append([dt.datetime.fromtimestamp(t,zone).date().isoformat(),*map(float,ohlc)])
                 df=pd.DataFrame(data,columns=["date","open","high","low","close"])
                 df=df.drop_duplicates("date",keep="last").sort_values("date").reset_index(drop=True)
-                if len(df)<200:raise ValueError("Barre insufficienti: "+str(len(df)))
+                latest_raw_bar=str(df.date.iloc[-1]) if len(df) else None
+                # CONVENZIONE OPERATIVA DEL 22/11/2026: Daily solo lunedi-venerdi.
+                # Le eventuali barre domenicali indipendenti non fanno parte di
+                # PMO/EMA8, di segnali o dei pivot mensili. NON fonderle con lunedi.
+                weekend_mask=pd.to_datetime(df["date"]).dt.dayofweek>=5
+                excluded_weekend_dates=df.loc[weekend_mask,"date"].tolist()
+                df=df.loc[~weekend_mask].reset_index(drop=True)
+                if len(df)<200:raise ValueError("Barre feriali insufficienti: "+str(len(df)))
                 return df,{"provider":"Yahoo Finance","ticker":ticker,"exchange_tz":str(zone),
-                  "bar_count":len(df),"continuous_roll_adjusted":False,
+                  "bar_count":len(df),"latest_raw_provider_bar":latest_raw_bar,
+                  "excluded_weekend_bar_count":len(excluded_weekend_dates),
+                  "last_excluded_weekend_bar":excluded_weekend_dates[-1] if excluded_weekend_dates else None,
+                  "session_policy":"SOLO LUN-VEN: barre sabato/domenica escluse da PMO, EMA8, segnali e Pivot",
+                  "continuous_roll_adjusted":False,
                   "reference_url":"https://finance.yahoo.com/quote/"+ticker.replace("=","%3D")+"/history/"}
             except Exception as e:
                 errors.append(type(e).__name__+": "+str(e))
@@ -128,6 +139,9 @@ def summarize(symbol,now):
     return {
       "instrument":symbol,"name":label,"ticker":ticker,
       "source":src,"as_of":day,"latest_provider_bar":latest,
+      "last_raw_provider_bar_including_sunday":src["latest_raw_provider_bar"],
+      "excluded_weekend_bar_count":src["excluded_weekend_bar_count"],
+      "daily_session_policy":"lunedi-venerdi; domenica ignorata, nessun segnale Daily domenicale",
       "expected_session_date":expected,
       "freshness_status":freshness_status,
       "warning":warning,
@@ -169,7 +183,9 @@ def make_html(data):
       "table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #aaa;padding:9px}th{background:#234;color:white}"
       "</style><h1>PMO Daily – futures indicativi</h1><p>Aggiornamento: "+html.escape(data["generated_at"])+
       "</p><p><strong>Non esegue ordini.</strong> Feed Yahoo front-month non equivalente a Plus500; confermare "
-      "prezzi, indicatori, rollover, stato delle posizioni e Pivot nel broker. Le barre odierne sono escluse per prudenza.</p>"
+      "prezzi, indicatori, rollover, stato delle posizioni e Pivot nel broker. Le barre odierne sono escluse per prudenza. "
+      "Per convenzione le eventuali barre SABATO/DOMENICA non alimentano PMO, EMA8 o Pivot; "
+      "domenica sera non e prevista una nuova candela Daily da confermare.</p>"
       +alert_html+"<table><tr><th>Strumento</th><th>Barra usata</th><th>Close</th><th>PMO nero</th><th>Rosso</th>"
       "<th>Δ differenziale</th><th>EMA8</th><th>Ingresso teorico</th><th>Uscite S5 L/S</th><th>P100</th><th>AVVISO CANDELA</th></tr>"
       +body+"</table><h2>Dettaglio e limiti</h2><pre style='white-space:pre-wrap'>"+

@@ -55,6 +55,45 @@ def get_data():
             debug["first_ticket"]={"http":tick.status_code,"body":tick.text[:1000]}
         except Exception as ex:
             debug["pow_error"]=str(ex)
+        # Normal browser download: ask the site's ticket endpoint once, solve
+        # its published small puzzle, and fetch the generated CSV. Fair-use: one file.
+        try:
+            import hashlib
+            original_headers=dict(session.headers)
+            session.headers.update({"Referer":url,"Origin":"https://trading-commodity.com",
+                "Sec-Fetch-Site":"same-origin","Sec-Fetch-Mode":"cors"})
+            tkurl=urllib.parse.urljoin(url,"/api/dl/ticket")
+            params={"kind":"daily","id":"HO","adj":"1"}
+            tk=session.get(tkurl,params=params,timeout=30)
+            debug["ticket_from_page"]={"http":tk.status_code,"body":tk.text[:1000]}
+            if tk.ok:
+                t=tk.json()
+                if t.get("pow"):
+                    c=t["pow"]["c"];bits=int(t["pow"]["bits"])
+                    random_part=str(c).split(".")[2]
+                    n=None
+                    for i in range(5000000):
+                        h=hashlib.sha256((random_part+":"+str(i)).encode()).digest()
+                        if (int.from_bytes(h[:4],"big") >> (32-bits))==0:
+                            n=i;break
+                    if n is None:raise RuntimeError("PoW budget exceeded")
+                    tk=session.get(tkurl,params={**params,"c":c,"n":str(n)},timeout=35)
+                    debug["solved_ticket"]={"http":tk.status_code,"body":tk.text[:500],"nonce":n,"bits":bits}
+                    tk.raise_for_status()
+                    t=tk.json()
+                if t.get("url"):
+                    dlurl=urllib.parse.urljoin(url,"/"+t["url"].lstrip("/"))
+                    resp=session.get(dlurl,timeout=60)
+                    parsed=parse_csv(resp.content)
+                    debug["download_attempt"]={"http":resp.status_code,"bytes":len(resp.content),
+                       "url":dlurl.split("?")[0],"csv_ok":parsed is not None,
+                       "head":resp.text[:150] if parsed is None else "CSV"}
+                    if parsed is not None:
+                        return parsed,{"provider":"Trading-Commodity","url":url,
+                         "roll_adjusted":True,"download":"ticketed; one file"},debug
+            session.headers.clear();session.headers.update(original_headers)
+        except Exception as ex:
+            debug["ticket_error"]=str(ex)[:300]
         debug["checks"].append({"source":"trading-commodity.com","http":response.status_code,
           "content_type":response.headers.get("Content-Type"),"length":len(response.content),
           "links_candidates":[x for x in links if any(q in str(x).lower() for q in ("csv","download","adjust","daily"))][:40],

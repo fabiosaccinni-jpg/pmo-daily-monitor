@@ -89,8 +89,39 @@ def get_data():
                        "url":dlurl.split("?")[0],"csv_ok":parsed is not None,
                        "head":resp.text[:150] if parsed is None else "CSV"}
                     if parsed is not None:
+                        # Secondo download in modo conforme ai limiti del sito:
+                        # raw stesso provider per costruire un ROC proporzionale
+                        # senza falsi salti da rollover. Non pubblichiamo il CSV.
+                        try:
+                            rp={"kind":"daily","id":"HO","adj":"0"}
+                            t0=session.get(tkurl,params=rp,timeout=25)
+                            t0.raise_for_status()
+                            rawticket=t0.json()
+                            if rawticket.get("pow"):
+                                c0=rawticket["pow"]["c"];b0=int(rawticket["pow"]["bits"])
+                                rand0=str(c0).split(".")[2]
+                                n0=None
+                                for i in range(10000000):
+                                    hv=hashlib.sha256((rand0+":"+str(i)).encode()).digest()
+                                    if int.from_bytes(hv[:4],"big") >> (32-b0)==0:
+                                        n0=i;break
+                                if n0 is None:raise RuntimeError("Budget PoW raw exceeded")
+                                resp0=session.get(tkurl,params={**rp,"c":c0,"n":str(n0)},timeout=25)
+                                resp0.raise_for_status();rawticket=resp0.json()
+                            if rawticket.get("url"):
+                                u0=urllib.parse.urljoin(url,"/"+rawticket["url"].lstrip("/"))
+                                rawresp=session.get(u0,timeout=60)
+                                rawresp.raise_for_status()
+                                raw=parse_csv(rawresp.content)
+                                if raw is not None:
+                                    raw.to_csv("/tmp/HO_raw_only_during_run.csv",index=False)
+                                    debug["raw_download"]={"ok":True,"rows":len(raw),"bytes":len(rawresp.content),"source":"same provider raw daily"}
+                                else:debug["raw_download"]={"ok":False,"http":rawresp.status_code,"bytes":len(rawresp.content)}
+                            else:debug["raw_download"]={"ticket":str(rawticket)[:250]}
+                        except Exception as ex:
+                            debug["raw_download"]={"error":str(ex)[:250]}
                         return parsed,{"provider":"Trading-Commodity","url":url,
-                         "roll_adjusted":True,"download":"ticketed; one file"},debug
+                         "roll_adjusted":True,"download":"ticketed; adjusted + raw if available"},debug
             session.headers.clear();session.headers.update(original_headers)
         except Exception as ex:
             debug["ticket_error"]=str(ex)[:300]

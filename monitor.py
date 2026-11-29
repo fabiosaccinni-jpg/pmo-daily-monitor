@@ -136,6 +136,28 @@ def summarize(symbol,now):
     else:
         freshness_status="NO_SESSION_EXPECTED" if not weekday else "CHECK_FEED"
         warning=None
+
+    # FEED CONTINUO NON RETTIFICATO: il salto a una diversa scadenza puo'
+    # generare falsi incroci PMO/EMA. Per NG in finestra di scadenza
+    # sospendiamo i segnali se lo scarto fra due close supera il 5%.
+    # Soglia prudenziale, NON dimostra da sola che sia avvenuto un rollover.
+    prev_close=float(df.iloc[ix-1].close)
+    close_jump_pct=100*(float(r.close)/prev_close-1) if prev_close else None
+    technical_candidate=("LONG" if islong else ("SHORT" if isshort else "NESSUNO"))
+    near_ng_expiry=(symbol=="NG" and int(day[8:10])>=23)
+    rollover_suspect=bool(near_ng_expiry and close_jump_pct is not None and
+                          abs(close_jump_pct)>=5.0)
+    if rollover_suspect:
+        rollover_note=("⚠️ POSSIBILE DISCONTINUITÀ DA ROLLOVER NG: variazione fra "
+                       "due chiusure consecutive della serie Yahoo front-month "+
+                       format(close_jump_pct,"+.2f")+"%; finestra di scadenza. "+
+                       "Segnale grezzo "+technical_candidate+" NON VERIFICABILE: "+
+                       "confrontare le chiusure dello STESSO contratto e il PMO "
+                       "di Plus500 prima di qualsiasi decisione.")
+        warning=(warning+" | " if warning else "")+rollover_note
+        freshness_status="ROLLOVER_RISK" 
+        islong=False
+        isshort=False
     return {
       "instrument":symbol,"name":label,"ticker":ticker,
       "source":src,"as_of":day,"latest_provider_bar":latest,
@@ -154,6 +176,9 @@ def summarize(symbol,now):
       "delta_difference":round(float(r.delta_d),6),"ema8":round(float(r.ema),5),
       "extreme_band":bool(r.extreme),"entry_model":entrytype,
       "entry_long":islong,"entry_short":isshort,
+      "technical_candidate_before_rollover_guard":technical_candidate,
+      "rollover_risk":rollover_suspect,
+      "close_to_close_jump_pct":round(close_jump_pct,3) if close_jump_pct is not None else None,
       "s5_exit_long":bool(r.exit_long),"s5_exit_short":bool(r.exit_short),
       "p100_standard_monthly":piv,
       "caution":"Feed front-month indicativo e non roll-adjusted; conferma obbligatoria su Plus500. Nessun ordine."

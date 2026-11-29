@@ -76,8 +76,12 @@ def indicators(df):
     slopedn=(dp<0)&(dp.shift(1)>=0)
     df["s5_long"]=np.where(df.extreme,crossup,slopeup)&(df.close>ema)
     df["s5_short"]=np.where(df.extreme,crossdn,slopedn)&(df.close<ema)
-    df["diff_long"]=(dd>0)&(dd.shift(1)<=0)&(df.close>ema)
-    df["diff_short"]=(dd<0)&(dd.shift(1)>=0)&(df.close<ema)
+    # Energy: l'inversione del differenziale e' il SOLO filtro di ingresso.
+    # Calcoliamo EMA8 per informazione, ma NON la usiamo negli ingressi energy.
+    df["diff_long"]=(dd>0)&(dd.shift(1)<=0)
+    df["diff_short"]=(dd<0)&(dd.shift(1)>=0)
+    df["diff_long_with_ema8"]=df["diff_long"]&(df.close>ema)
+    df["diff_short_with_ema8"]=df["diff_short"]&(df.close<ema)
     df["exit_long"]=crossdn|(slopedn&(pm<=sg))
     df["exit_short"]=crossup|(slopeup&(pm>=sg))
     return df
@@ -107,7 +111,7 @@ def summarize(symbol,now):
     day=str(r.date)
     if day>today:raise ValueError("Timestamp futuro non valido")
     piv=monthly_pivots(raw,day) if sector=="energy" else {}
-    entrytype="DIFF_EMA8_SAME_CANDLE" if sector=="energy" else "S5_EMA8"
+    entrytype="DIFF_NO_EMA8_ALL_BANDS" if sector=="energy" else "S5_EMA8"
     islong=bool(r.diff_long if sector=="energy" else r.s5_long)
     isshort=bool(r.diff_short if sector=="energy" else r.s5_short)
     # Session freshness check: never treat today's Yahoo candle as certified
@@ -176,6 +180,10 @@ def summarize(symbol,now):
       "delta_difference":round(float(r.delta_d),6),"ema8":round(float(r.ema),5),
       "extreme_band":bool(r.extreme),"entry_model":entrytype,
       "entry_long":islong,"entry_short":isshort,
+      "energy_ema8_informational_only":sector=="energy",
+      "energy_signal_with_ema8_for_comparison":({
+          "long":bool(r.diff_long_with_ema8),"short":bool(r.diff_short_with_ema8)
+      } if sector=="energy" else None),
       "technical_candidate_before_rollover_guard":technical_candidate,
       "rollover_risk":rollover_suspect,
       "close_to_close_jump_pct":round(close_jump_pct,3) if close_jump_pct is not None else None,

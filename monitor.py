@@ -99,9 +99,39 @@ def summarize(symbol,now):
     entrytype="DIFF_EMA8_SAME_CANDLE" if sector=="energy" else "S5_EMA8"
     islong=bool(r.diff_long if sector=="energy" else r.s5_long)
     isshort=bool(r.diff_short if sector=="energy" else r.s5_short)
+    # Session freshness check: never treat today's Yahoo candle as certified
+    # unless a dedicated exchange-calendar/settlement validation is available.
+    local_date=now.astimezone(ZURICH).date()
+    last_expected=local_date
+    while last_expected.weekday()>=5:
+        last_expected-=dt.timedelta(days=1)
+    expected=last_expected.isoformat()
+    weekday=local_date.weekday()<5
+    if weekday and latest<today:
+        freshness_status="MISSING_CURRENT_SESSION"
+        warning=("⚠️ CANDELA ODIERNA MANCANTE: ultima barra Yahoo "+
+                 latest+"; seduta attesa "+today+". Segnali della seduta NON VERIFICABILI. "+
+                 "Possibile festività o ritardo del provider.")
+    elif weekday and provisional:
+        freshness_status="UNCERTIFIED_CURRENT_SESSION"
+        warning=("⚠️ CANDELA ODIERNA PRESENTE MA NON CONFERMATA: "+
+                 latest+" disponibile nel feed, ma non certificata come definitiva. "+
+                 "Calcoli basati sull'ultima candela precedente "+day+
+                 "; nessun segnale di oggi può essere confermato.")
+    elif not weekday and latest<expected:
+        freshness_status="STALE_LAST_SESSION"
+        warning=("⚠️ ULTIMA SEDUTA MANCANTE/IN RITARDO: attesa "+expected+
+                 ", disponibile "+latest+". Possibile festività o ritardo dati.")
+    else:
+        freshness_status="NO_SESSION_EXPECTED" if not weekday else "CHECK_FEED"
+        warning=None
     return {
       "instrument":symbol,"name":label,"ticker":ticker,
       "source":src,"as_of":day,"latest_provider_bar":latest,
+      "expected_session_date":expected,
+      "freshness_status":freshness_status,
+      "warning":warning,
+      "current_session_signal_confirmed":False,
       "today_bar_excluded_as_provisional":provisional,
       "feed_note":("Riga corrente non certificata: impiegata la candela precedente" if provisional
           else "Ultima candela precedente alla data odierna; finalità/provider da verificare"),
@@ -119,23 +149,29 @@ def make_html(data):
     rows=[]
     for m in data["markets"]:
         if "error" in m:
-            rows.append("<tr><td>"+html.escape(m["instrument"])+"</td><td colspan='9'>DATI NON VERIFICATI: "+html.escape(m["error"])+"</td></tr>")
+            rows.append("<tr><td>"+html.escape(m["instrument"])+"</td><td colspan='10'>⚠️ FEED NON DISPONIBILE: "+html.escape(m["error"])+"</td></tr>")
         else:
             sig="LONG" if m["entry_long"] else ("SHORT" if m["entry_short"] else "Nessun nuovo ingresso")
+            if m.get("warning"):
+                sig="NON CONFERMATO ("+sig+" nella barra "+m["as_of"]+")"
             vals=[m["instrument"],m["as_of"],m["close"],m["pmo_black"],m["pmo_red"],
                m["delta_difference"],m["ema8"],sig,
                "Long: "+str(m["s5_exit_long"])+" / Short: "+str(m["s5_exit_short"]),
-               json.dumps(m["p100_standard_monthly"],ensure_ascii=False)]
+               json.dumps(m["p100_standard_monthly"],ensure_ascii=False),
+               m.get("warning") or ("Nessuna seduta prevista oggi" if m["freshness_status"]=="NO_SESSION_EXPECTED" else m["freshness_status"])]
             rows.append("<tr>"+"".join("<td>"+html.escape(str(v))+"</td>" for v in vals)+"</tr>")
     body="".join(rows)
+    alerts=data.get("warnings",[])
+    alert_html=("<h2>⚠️ Avvisi sulla freschezza</h2><ul>"+
+         "".join("<li>"+html.escape(item)+"</li>" for item in alerts)+"</ul>") if alerts else "<p>Nessun nuovo avviso di freschezza.</p>"
     return ("<!doctype html><html lang='it'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
       "<title>PMO Daily Energy e Agri</title><style>body{font:15px system-ui;margin:24px auto;max-width:1400px;padding:0 14px}"
       "table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #aaa;padding:9px}th{background:#234;color:white}"
       "</style><h1>PMO Daily – futures indicativi</h1><p>Aggiornamento: "+html.escape(data["generated_at"])+
       "</p><p><strong>Non esegue ordini.</strong> Feed Yahoo front-month non equivalente a Plus500; confermare "
       "prezzi, indicatori, rollover, stato delle posizioni e Pivot nel broker. Le barre odierne sono escluse per prudenza.</p>"
-      "<table><tr><th>Strumento</th><th>Barra</th><th>Close</th><th>PMO nero</th><th>Rosso</th>"
-      "<th>Δ differenziale</th><th>EMA8</th><th>Nuovo ingresso</th><th>Uscite S5 L/S</th><th>P100</th></tr>"
+      alert_html+"<table><tr><th>Strumento</th><th>Barra usata</th><th>Close</th><th>PMO nero</th><th>Rosso</th>"
+      "<th>Δ differenziale</th><th>EMA8</th><th>Ingresso teorico</th><th>Uscite S5 L/S</th><th>P100</th><th>AVVISO CANDELA</th></tr>"
       +body+"</table><h2>Dettaglio e limiti</h2><pre style='white-space:pre-wrap'>"+
       html.escape(json.dumps(data,ensure_ascii=False,indent=2))+"</pre></html>")
 
@@ -150,8 +186,12 @@ def main():
             data["markets"].append(x)
             print(symbol,x["as_of"],x["entry_model"],"LONG" if x["entry_long"] else "SHORT" if x["entry_short"] else "-")
         except Exception as e:
-            data["markets"].append({"instrument":symbol,"error":str(e)})
+            data["markets"].append({"instrument":symbol,"error":str(e),
+                                   "warning":"⚠️ FEED NON DISPONIBILE / DATI NON VERIFICABILI"})
             print(symbol,"ERROR",e,file=sys.stderr)
+    data["warnings"]=[m["instrument"]+": "+m["warning"] for m in data["markets"] if m.get("warning")]
+    data["warning_count"]=len(data["warnings"])
+    data["report_note"]="I segnali sono teorici. Il dato DAILY di oggi non viene certificato automaticamente da Yahoo. Verifica Plus500."
     out=Path("docs");out.mkdir(exist_ok=True)
     (out/"pmo_daily.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (out/"index.html").write_text(make_html(data),encoding="utf-8")

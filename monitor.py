@@ -13,7 +13,8 @@ import requests
 
 SYMBOLS={
  "BZ":("BZ=F","Brent","energy"),"CL":("CL=F","WTI","energy"),
- "NG":("NG=F","Gas naturale","energy"),"ZC":("ZC=F","Mais","agri"),
+ "HO":("HO=F","Heating Oil / ULSD","energy"),"NG":("NG=F","Gas naturale","energy"),
+ "ZC":("ZC=F","Mais","agri"),
  "ZW":("ZW=F","Grano","agri"),"ZS":("ZS=F","Soia","agri")}
 ZURICH=ZoneInfo("Europe/Zurich")
 
@@ -141,18 +142,18 @@ def summarize(symbol,now):
         freshness_status="NO_SESSION_EXPECTED" if not weekday else "CHECK_FEED"
         warning=None
 
-    # FEED CONTINUO NON RETTIFICATO: il salto a una diversa scadenza puo'
-    # generare falsi incroci PMO/EMA. Per NG in finestra di scadenza
-    # sospendiamo i segnali se lo scarto fra due close supera il 5%.
-    # Soglia prudenziale, NON dimostra da sola che sia avvenuto un rollover.
+    # FEED CONTINUO NON RETTIFICATO: un passaggio di scadenza puo'
+    # generare falsi incroci PMO. Per NG e HO vicino a fine mese,
+    # sospendiamo un segnale se il salto close-close supera il 5%.
+    # E' solo una euristica e NON dimostra o esclude altri rollover.
     prev_close=float(df.iloc[ix-1].close)
     close_jump_pct=100*(float(r.close)/prev_close-1) if prev_close else None
     technical_candidate=("LONG" if islong else ("SHORT" if isshort else "NESSUNO"))
-    near_ng_expiry=(symbol=="NG" and int(day[8:10])>=23)
-    rollover_suspect=bool(near_ng_expiry and close_jump_pct is not None and
+    near_ng_ho_expiry=(symbol in ("NG","HO") and int(day[8:10])>=23)
+    rollover_suspect=bool(near_ng_ho_expiry and close_jump_pct is not None and
                           abs(close_jump_pct)>=5.0)
     if rollover_suspect:
-        rollover_note=("⚠️ POSSIBILE DISCONTINUITÀ DA ROLLOVER NG: variazione fra "
+        rollover_note=("⚠️ POSSIBILE DISCONTINUITÀ DA ROLLOVER "+symbol+": variazione fra "
                        "due chiusure consecutive della serie Yahoo front-month "+
                        format(close_jump_pct,"+.2f")+"%; finestra di scadenza. "+
                        "Segnale grezzo "+technical_candidate+" NON VERIFICABILE: "+

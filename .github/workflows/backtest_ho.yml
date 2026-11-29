@@ -1,0 +1,34 @@
+name: Backtest HO Energy Daily
+on:
+  push:
+    paths:
+      - 'backtest_ho.py'
+      - '.github/workflows/backtest_ho.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installa librerie
+        run: pip install numpy pandas requests beautifulsoup4
+      - name: Scarica storico HO e confronta S5 e differenziale
+        run: python backtest_ho.py
+      - name: Pubblica risultati riproducibili
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ho_source_debug.json
+          if [ -f docs/ho_backtest.json ]; then
+            git add docs/ho_backtest.json docs/ho_backtest_summary.json docs/ho_backtest_trades.csv
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Risultati backtest HO"
+            git push
+          fi

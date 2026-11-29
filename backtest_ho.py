@@ -39,6 +39,14 @@ def get_data():
                 "text":f.get_text(" ",strip=True)[:160],
                 "inputs":[{"name":x.get("name"),"value":x.get("value")} for x in f.find_all("input")],
                 "buttons":[{"text":b.get_text(" ",strip=True),"name":b.get("name"),"value":b.get("value")} for b in f.find_all("button")]})
+        js_tag=soup.find("script",src=lambda x:x and "dl_static.js" in x)
+        if js_tag:
+            js_url=urllib.parse.urljoin(url,js_tag.get("src"))
+            try:
+                js_response=session.get(js_url,timeout=20)
+                debug["download_js"]={"url":js_url,"http":js_response.status_code,"body":js_response.text[:24000]}
+            except Exception as ex:
+                debug["download_js"]={"url":js_url,"error":str(ex)}
         debug["checks"].append({"source":"trading-commodity.com","http":response.status_code,
           "content_type":response.headers.get("Content-Type"),"length":len(response.content),
           "links_candidates":[x for x in links if any(q in str(x).lower() for q in ("csv","download","adjust","daily"))][:40],

@@ -5,6 +5,10 @@ on:
     # 21:35 UTC = 23:35 CEST; 22:35 UTC = 23:35 CET.
     # GitHub Actions may run late: the 23:40 report must warn if stale.
     - cron: '15,35 20-22 * * 1-5'
+    # Refresh del venerdi definitivo durante il weekend;
+    # nessuna candela domenicale entra nei calcoli Daily.
+    - cron: '15 12 * * 6'
+    - cron: '15 21 * * 0'
   workflow_dispatch:
 permissions:
   contents: write

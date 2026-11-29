@@ -47,6 +47,14 @@ def get_data():
                 debug["download_js"]={"url":js_url,"http":js_response.status_code,"body":js_response.text[:24000]}
             except Exception as ex:
                 debug["download_js"]={"url":js_url,"error":str(ex)}
+        try:
+            pwr=session.get(urllib.parse.urljoin(url,"/assets/js/dlpow.js"),timeout=20)
+            tick=session.get(urllib.parse.urljoin(url,"/api/dl/ticket"),
+              params={"kind":"daily","id":"HO","adj":"1"},timeout=20)
+            debug["pow_js"]={"http":pwr.status_code,"body":pwr.text[:16000]}
+            debug["first_ticket"]={"http":tick.status_code,"body":tick.text[:1000]}
+        except Exception as ex:
+            debug["pow_error"]=str(ex)
         debug["checks"].append({"source":"trading-commodity.com","http":response.status_code,
           "content_type":response.headers.get("Content-Type"),"length":len(response.content),
           "links_candidates":[x for x in links if any(q in str(x).lower() for q in ("csv","download","adjust","daily"))][:40],

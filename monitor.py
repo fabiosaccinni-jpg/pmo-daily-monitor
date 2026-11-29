@@ -170,7 +170,7 @@ def make_html(data):
       "</style><h1>PMO Daily – futures indicativi</h1><p>Aggiornamento: "+html.escape(data["generated_at"])+
       "</p><p><strong>Non esegue ordini.</strong> Feed Yahoo front-month non equivalente a Plus500; confermare "
       "prezzi, indicatori, rollover, stato delle posizioni e Pivot nel broker. Le barre odierne sono escluse per prudenza.</p>"
-      alert_html+"<table><tr><th>Strumento</th><th>Barra usata</th><th>Close</th><th>PMO nero</th><th>Rosso</th>"
+      +alert_html+"<table><tr><th>Strumento</th><th>Barra usata</th><th>Close</th><th>PMO nero</th><th>Rosso</th>"
       "<th>Δ differenziale</th><th>EMA8</th><th>Ingresso teorico</th><th>Uscite S5 L/S</th><th>P100</th><th>AVVISO CANDELA</th></tr>"
       +body+"</table><h2>Dettaglio e limiti</h2><pre style='white-space:pre-wrap'>"+
       html.escape(json.dumps(data,ensure_ascii=False,indent=2))+"</pre></html>")

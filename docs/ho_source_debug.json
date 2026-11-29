@@ -1,0 +1,226 @@
+{
+  "checks": [
+    {
+      "source": "trading-commodity.com",
+      "http": 200,
+      "content_type": "text/html; charset=utf-8",
+      "length": 20627,
+      "links_candidates": [
+        {
+          "text": "Trading-Commodity Guide futures · macro · signals",
+          "href": "/",
+          "download": null
+        },
+        {
+          "text": "Whole market",
+          "href": "/#/",
+          "download": null
+        },
+        {
+          "text": "One ticker",
+          "href": "/#/chart/HO",
+          "download": null
+        },
+        {
+          "text": "Options",
+          "href": "/#/options",
+          "download": null
+        },
+        {
+          "text": "Data",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "AI",
+          "href": "/#/ai",
+          "download": null
+        },
+        {
+          "text": "",
+          "href": "/app/",
+          "download": null
+        },
+        {
+          "text": "All downloads",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "Historical futures data",
+          "href": "/download/historical-futures-data/",
+          "download": null
+        },
+        {
+          "text": "ETF historical data",
+          "href": "/download/etf-historical-data/",
+          "download": null
+        },
+        {
+          "text": "Futures ETF list",
+          "href": "/futures-etfs/",
+          "download": null
+        },
+        {
+          "text": "Home",
+          "href": "/",
+          "download": null
+        },
+        {
+          "text": "Downloads",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "Interactive chart Daily and intraday candles, indicators, option level",
+          "href": "/#/chart/HO",
+          "download": null
+        },
+        {
+          "text": "Price today and trend Trend, momentum, key levels and what drives the ",
+          "href": "/m/ho/",
+          "download": null
+        },
+        {
+          "text": "Options open interest Where positions were opened and closed, strike b",
+          "href": "/options-open-interest/ho/",
+          "download": null
+        },
+        {
+          "text": "Option levels Call and put walls, gamma flip and the expected move, on",
+          "href": "/#/options/HO",
+          "download": null
+        },
+        {
+          "text": "Heating Oil (ULSD) futures options chain",
+          "href": "/options-chain/ho/",
+          "download": null
+        },
+        {
+          "text": "Heating Oil (ULSD) price today, trend and key levels",
+          "href": "/m/ho/",
+          "download": null
+        },
+        {
+          "text": "Interactive chart",
+          "href": "/#/chart/HO",
+          "download": null
+        },
+        {
+          "text": "Brent Crude BZ",
+          "href": "/download/bz/",
+          "download": null
+        },
+        {
+          "text": "Crude Oil WTI CL",
+          "href": "/download/cl/",
+          "download": null
+        },
+        {
+          "text": "Natural Gas (Henry Hub) NG",
+          "href": "/download/ng/",
+          "download": null
+        },
+        {
+          "text": "RBOB Gasoline RB",
+          "href": "/download/rb/",
+          "download": null
+        },
+        {
+          "text": "All downloads →",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "Futures historical data download",
+          "href": "/download/historical-futures-data/",
+          "download": null
+        },
+        {
+          "text": "ETF historical data",
+          "href": "/download/etf-historical-data/",
+          "download": null
+        },
+        {
+          "text": "Futures ETF list",
+          "href": "/futures-etfs/",
+          "download": null
+        },
+        {
+          "text": "Historical commodity prices (CSV)",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "Futures options chains",
+          "href": "/options-chain/",
+          "download": null
+        },
+        {
+          "text": "Options open interest and volume",
+          "href": "/options-open-interest/",
+          "download": null
+        },
+        {
+          "text": "Futures historical data download",
+          "href": "/download/historical-futures-data/",
+          "download": null
+        },
+        {
+          "text": "ETF historical data",
+          "href": "/download/etf-historical-data/",
+          "download": null
+        },
+        {
+          "text": "Futures ETF list",
+          "href": "/futures-etfs/",
+          "download": null
+        },
+        {
+          "text": "Historical commodity prices (CSV)",
+          "href": "/download/",
+          "download": null
+        },
+        {
+          "text": "Futures options chains",
+          "href": "/options-chain/",
+          "download": null
+        },
+        {
+          "text": "Options open interest and volume",
+          "href": "/options-open-interest/",
+          "download": null
+        },
+        {
+          "text": "Open the interactive hub",
+          "href": "/",
+          "download": null
+        },
+        {
+          "text": "All markets",
+          "href": "/markets/",
+          "download": null
+        },
+        {
+          "text": "Daily brief",
+          "href": "/brief/",
+          "download": null
+        }
+      ],
+      "forms": [],
+      "html_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Heating Oil (ULSD) HO Futures Historical Data: Daily &amp; Intraday CSV Download</title>\n<meta name=\"description\" content=\"Heating Oil (ULSD) futures historical data from 27 October 1995: 6,565 daily bars (open, high, low, close, volume), 1-minute intraday bars from 2020, plus the whole options chain. Last close 3.6752 on 27 November 2026. Download as CSV, no sign-up.\">\n<link rel=\"canonical\" href=\"https://trading-commodity.com/download/ho/\">\n<meta name=\"robots\" content=\"index,follow,max-snippet:-1,max-image-preview:large\">\n<link rel=\"alternate\" type=\"application/rss+xml\" title=\"Trading-Commodity Guide - daily market brief\" href=\"https://trading-commodity.com/feed.xml\">\n<link rel=\"icon\" href=\"/assets/img/favicon.svg?v=7bcaa00433\" type=\"image/svg+xml\">\n<meta property=\"og:site_name\" content=\"Trading-Commodity Guide\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:title\" content=\"Heating Oil (ULSD) HO Futures Historical Data: Daily &amp; Intraday CSV Download\">\n<meta property=\"og:description\" content=\"Heating Oil (ULSD) futures historical data from 27 October 1995: 6,565 daily bars (open, high, low, close, volume), 1-minute intraday bars from 2020, plus the whole options chain. Last close 3.6752 on 27 November 2026. Download as CSV, no sign-up.\">\n<meta property=\"og:url\" content=\"https://trading-commodity.com/download/ho/\">\n\n<meta name=\"twitter:card\" content=\"summary\">\n<meta name=\"twitter:title\" content=\"Heating Oil (ULSD) HO Futures Historical Data: Daily &amp; Intraday CSV Download\">\n<meta name=\"twitter:description\" content=\"Heating Oil (ULSD) futures historical data from 27 October 1995: 6,565 daily bars (open, high, low, close, volume), 1-minute intraday bars from 2020, plus the whole options chain. Last close 3.6752 on 27 November 2026. Download as CSV, no sign-up.\">\n<link rel=\"stylesheet\" href=\"/assets/css/static.css?v=6e240d1cbf\">\n<script src=\"/assets/js/beacon.js?v=bedc7affb2\" defer></script>\n<script src=\"/assets/js/phone.js?v=ffb650f1a4\" defer></script>\n\n<script>\n(function () { var t = null; try { t = JSON.parse(localStorage.getItem(\"hub.theme\")); } catch (e) {}\n  if (t) document.documentElement.setAttribute(\"data-theme\", t); })();\n</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://trading-commodity.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Downloads\",\"item\":\"https://trading-commodity.com/download/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Heating Oil (ULSD) HO\",\"item\":\"https://trading-commodity.com/download/ho/\"}]},{\"@type\":\"WebPage\",\"@id\":\"https://trading-commodity.com/download/ho/\",\"url\":\"https://trading-commodity.com/download/ho/\",\"name\":\"Heating Oil (ULSD) HO Futures Historical Data: Daily & Intraday CSV Download\",\"description\":\"Heating Oil (ULSD) futures historical data from 27 October 1995: 6,565 daily bars (open, high, low, close, volume), 1-minute intraday bars from 2020, plus the whole options chain. Last close 3.6752 on 27 November 2026. Download as CSV, no sign-up.\",\"inLanguage\":\"en\",\"dateModified\":\"2026-11-24\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Trading-Commodity Guide\",\"url\":\"https://trading-commodity.com/\"}},{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"How far back does Heating Oil (ULSD) futures historical data go?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The daily history starts on 27 October 1995 and runs to 27 November 2026: 6,565 sessions. Intraday bars (1 to 60 minutes) start in 2020.\"}},{\"@type\":\"Question\",\"name\":\"What was the Heating Oil (ULSD) futures trading range on 27 November 2026?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Low 3.6225, high 3.7645, close 3.6752 (+0.60% on the day).\"}},{\"@type\":\"Question\",\"name\":\"What is the Heating Oil (ULSD) futures price range over the last 228 sessions?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"From 2.0469 to 5.2968 (front-month contract prices, sessions from 2 January 2026).\"}},{\"@type\":\"Question\",\"name\":\"Which ticker symbols does Heating Oil (ULSD) futures use?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"HO on this site; HO=F on Yahoo Finance. The download is a continuous front-month series, roll-adjusted by default.\"}},{\"@type\":\"Question\",\"name\":\"Can I download the Heating Oil (ULSD) options chain too?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes: every contract month, expiry and strike of the 24 November 2026 session, calls and puts with implied volatility and the Greeks, in one CSV file. The Heating Oil (ULSD) futures options chain page shows it as a table.\"}},{\"@type\":\"Question\",\"name\":\"Which intraday bar sizes can I download, and for what period?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"1, 5, 15, 30 and 60 minutes. The 1-minute file reaches back 3 years, the 5-minute file 4 years, and the 15, 30 and 60-minute files cover everything stored (from 2020). Times are US Eastern, the exchange clock.\"}},{\"@type\":\"Question\",\"name\":\"Can I load the files into Excel, Python or R?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"They are plain UTF-8 CSV files with a header row. In Python: pandas.read_csv('CL_daily_roll-adjusted.csv', parse_dates=['date']). In Excel use Data, From Text/CSV.\"}},{\"@type\":\"Question\",\"name\":\"Is there a limit on downloads?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A fair-use limit keeps the server quick for everyone: 8 files every 10 minutes and 60 a day per visitor, one file at a time.\"}}]},{\"@type\":\"Dataset\",\"name\":\"Heating Oil (ULSD) HO daily bars\",\"description\":\"Heating Oil (ULSD) futures daily bars as CSV. Columns: date, open, high, low, close, volume.\",\"url\":\"https://trading-commodity.com/download/ho/\",\"temporalCoverage\":\"1995-10-27/2026-11-27\",\"variableMeasured\":[\"date\",\"open\",\"high\",\"low\",\"close\",\"volume\"],\"license\":\"https://trading-commodity.com/terms/\",\"creator\":{\"@type\":\"Organization\",\"name\":\"Trading-Commodity Guide\",\"url\":\"https://trading-commodity.com/\"}},{\"@type\":\"Dataset\",\"name\":\"Heating Oil (ULSD) HO option chain, last session\",\"description\":\"Heating Oil (ULSD) futures option chain, last session as CSV. Columns: Date, Symbol, Expiry, DTE, Strike, Type, Last, Net, Bid, Ask, Mid, IV, Delta, OI, Gamma, Vega, Theta, Rho, Theo, Charm, Vanna, Vomma, Volume, Spot_Price.\",\"url\":\"https://trading-commodity.com/download/ho/\",\"temporalCoverage\":\"2026-11-24\",\"variableMeasured\":[\"Date\",\"Symbol\",\"Expiry\",\"DTE\",\"Strike\",\"Type\",\"Last\",\"Net\",\"Bid\",\"Ask\",\"Mid\",\"IV\",\"Delta\",\"OI\",\"Gamma\",\"Vega\",\"Theta\",\"Rho\",\"Theo\",\"Charm\",\"Vanna\",\"Vomma\",\"Volume\",\"Spot_Price\"],\"license\":\"https://trading-commodity.com/terms/\",\"creator\":{\"@type\":\"Organization\",\"name\":\"Trading-Commodity Guide\",\"url\":\"https://trading-commodity.com/\"}}]}</script>\n</head>\n<body>\n<header class=\"topbar\">\n  <a class=\"brand\" href=\"/\" aria-label=\"Trading-Commodity Guide home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M12 2 3 7v10l9 5 9-5V7l-9-5Z\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M7 14.5 10 11l2.5 2.5L17 9\" stroke=\"#22ab94\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>Trading-Commodity Guide</span><span class=\"sub\">futures · macro · signals</span></a>\n  <nav class=\"nav\" aria-label=\"Sections\">\n    <a class=\"grp\" href=\"/#/\" title=\"Pages about the whole market\">Whole market</a>\n    <a class=\"grp\" href=\"/#/chart/HO\" title=\"Pages about one market - the symbol you pick follows you from page to page\">One ticker</a>\n    <a class=\"grp\" href=\"/#/options\" title=\"Futures options: levels, chains, open interest, volatility, strategies\">Options</a>\n    <a class=\"grp dl-link active\" href=\"/download/\" title=\"Download daily bars, intraday bars and option chains as CSV\" aria-current=\"true\">Data</a>\n    <span class=\"nav-gap\" aria-hidden=\"true\"></span>\n    <a class=\"util\" href=\"/#/ai\">AI</a>\n  </nav>\n  <div class=\"top-actions\"><a class=\"icon-btn phone-btn\" id=\"phoneBtn\" href=\"/app/\" title=\"The phone layout\" aria-label=\"Open the phone layout\"><svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M11 18h2\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></a></div>\n</header>\n<nav class=\"subnav\" aria-label=\"Pages in this section\"><a class=\"on\" href=\"/download/\">All downloads</a><a href=\"/download/historical-futures-data/\">Historical futures data</a><a href=\"/download/etf-historical-data/\">ETF historical data</a><a href=\"/futures-etfs/\">Futures ETF list</a></nav>\n<main>\n<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"/\">Home</a> › <a href=\"/download/\">Downloads</a> › <span>Heating Oil (ULSD) HO</span></nav>\n<h1>Heating Oil (ULSD) <span class=\"sym\">HO</span> futures historical data</h1>\n<p class=\"lead\">6,565 daily bars since 1995, 1 to 60-minute intraday bars from 2020, the full option c"
+    },
+    {
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/HO%3DF",
+      "http": 200,
+      "rows": 2516,
+      "source_ok": true
+    }
+  ],
+  "successful_source": {
+    "provider": "Yahoo Finance",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HO%3DF",
+    "roll_adjusted": false,
+    "ticker": "HO=F"
+  }
+}

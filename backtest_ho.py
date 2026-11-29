@@ -43,7 +43,7 @@ def get_data():
           "content_type":response.headers.get("Content-Type"),"length":len(response.content),
           "links_candidates":[x for x in links if any(q in str(x).lower() for q in ("csv","download","adjust","daily"))][:40],
           "forms":forms[:12],
-          "html_head":response.text[:9000]})
+          "html_head":response.text[:24000]})
         # Prefer an explicitly roll-adjusted CSV link or form.
         candidates=[urllib.parse.urljoin(url,a["href"]) for a in links if a["href"] and
           (".csv" in a["href"].lower() or "daily" in a["href"].lower() and "download" in a["href"].lower())]

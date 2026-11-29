@@ -1,9 +1,10 @@
 name: Aggiorna PMO Daily futures
 on:
   schedule:
-    # Repeated refresh before 23:10 Europe/Zurich plus later updates.
-    # GitHub scheduled jobs may start late.
-    - cron: '45 19-23 * * 1-5'
+    # Multiple UTC refreshes, covering 23:40 Europe/Zurich in both CET and CEST.
+    # 21:35 UTC = 23:35 CEST; 22:35 UTC = 23:35 CET.
+    # GitHub Actions may run late: the 23:40 report must warn if stale.
+    - cron: '15,35 20-22 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: write

@@ -15,25 +15,31 @@
   },
   "ticket_from_page": {
     "http": 200,
-    "body": "{\"pow\":{\"c\":\"1795969222.17.9a3c72604b727668.277cd686465951c13b85\",\"bits\":17}}"
+    "body": "{\"pow\":{\"c\":\"1795969355.17.d0088f76badc7e54.28cff190505c878ba6ea\",\"bits\":17}}"
   },
   "solved_ticket": {
     "http": 200,
-    "body": "{\"url\":\"api/dl/get/XBLE50AZU5-XRXP1_ob2C9xkKebJ7dfD\",\"name\":\"HO_daily_roll-adjusted.csv\"}",
-    "nonce": 74286,
+    "body": "{\"url\":\"api/dl/get/ZAIbzeumRh0n0ecpXXjRrOmlOgYJ42gv\",\"name\":\"HO_daily_roll-adjusted.csv\"}",
+    "nonce": 61502,
     "bits": 17
   },
   "download_attempt": {
     "http": 200,
     "bytes": 344838,
-    "url": "https://trading-commodity.com/api/dl/get/XBLE50AZU5-XRXP1_ob2C9xkKebJ7dfD",
+    "url": "https://trading-commodity.com/api/dl/get/ZAIbzeumRh0n0ecpXXjRrOmlOgYJ42gv",
     "csv_ok": true,
     "head": "CSV"
+  },
+  "raw_download": {
+    "ok": true,
+    "rows": 6565,
+    "bytes": 287683,
+    "source": "same provider raw daily"
   },
   "successful_source": {
     "provider": "Trading-Commodity",
     "url": "https://trading-commodity.com/download/ho/",
     "roll_adjusted": true,
-    "download": "ticketed; one file"
+    "download": "ticketed; adjusted + raw if available"
   }
 }

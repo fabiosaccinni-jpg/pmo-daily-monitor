@@ -1,0 +1,108 @@
+name: RB Yahoo diagnostics and parameter grid
+on:
+  push:
+    branches: [test-rb-download]
+    paths: ['.github/workflows/test-rb-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance==1.8.0 pandas==3.1.2
+      - name: Six simulations
+        run: |
+          python - <<'PY'
+          import yfinance as yf, pandas as pd, numpy as np
+          df=yf.Ticker("RB=F").history(period="max",interval="1d",auto_adjust=False,actions=False)
+          df.index=df.index.tz_localize(None).normalize()
+          df=df.loc[:"2026-11-16"].copy()
+          assert len(df)>5000 and df.index.is_unique and df.index.is_monotonic_increasing
+          assert np.isfinite(df[["Open","High","Low","Close"]].to_numpy()).all()
+          def pmo(c):
+              x=c.pct_change(fill_method=None)*100
+              b=x.ewm(alpha=2/35,adjust=False).mean().mul(10).ewm(alpha=2/20,adjust=False).mean()
+              return b,b.ewm(span=10,adjust=False).mean()
+          b,r=pmo(df.Close)
+          df["b"],df["r"],df["s"],df["d"]=b,r,b.diff(),b-r
+          df["ema"]=df.Close.ewm(span=8,adjust=False).mean()
+          m=df.resample("ME").agg({"High":"max","Low":"min","Close":"last"})
+          mb,mr=pmo(m.Close)
+          m["ml"]=(mb>mr)|((mb<mr)&(mb.diff()>0))
+          m["ms"]=(mb<mr)|((mb>mr)&(mb.diff()<0))
+          pivot=(m.High+m.Low+m.Close)/3
+          m["R3"]=pivot+m.High-m.Low
+          m["S3"]=pivot-m.High+m.Low
+          m.index=m.index.to_period("M")+1
+          for col in ["ml","ms","R3","S3"]:
+              df[col]=m[col].reindex(df.index.to_period("M")).to_numpy()
+          df["long"]=(((b.abs()<=2.5)&(df.s>0)&(df.s.shift()<=0))|((b.abs()>2.5)&(df.d>0)&(df.d.shift()<=0)))&(df.Close>df.ema)&df.ml
+          df["short"]=(((b.abs()<=2.5)&(df.s<0)&(df.s.shift()>=0))|((b.abs()>2.5)&(df.d<0)&(df.d.shift()>=0)))&(df.Close<df.ema)&df.ms
+          def run(years,v6, threshold=.55, use_pivot=True):
+              end=pd.Timestamp("2026-11-16")
+              z=df.loc[df.index>=end-pd.DateOffset(years=years)]
+              side=0; entry=0; peak=0; realized=0; curve=[0]; trades=[]; exits=0
+              for t,a in z.iterrows():
+                  c=a.Close
+                  if side:
+                      gap=side*a.d
+                      peak=max(peak,gap)
+                      # S5: adverse slope while lines are unfavorably ordered, or crossing against position.
+                      prev=df.loc[:t].iloc[-2]
+                      cross=side*prev.d>=0 and gap<0
+                      turn=gap<0 and side*a.s<0 and side*prev.s>=0
+                      pivot=use_pivot and ((side==1 and c>=a.R3) or (side==-1 and c<=a.S3))
+                      compress=v6 and peak>0 and gap>=0 and gap<=(1-threshold)*peak and side*a.s<0
+                      if cross or turn or pivot or compress:
+                          p=side*(c-entry)*5000
+                          realized+=p; trades.append(p)
+                          exits+=int(compress and not (cross or turn or pivot))
+                          side=0
+                  if not side:
+                      side=1 if a.long else -1 if a.short else 0
+                      if side: entry=c; peak=max(0,side*a.d)
+                  curve.append(realized+side*(c-entry)*5000)
+              q=np.array(curve); dd=(q-np.maximum.accumulate(q)).min()
+              wins=sum(p for p in trades if p>0); losses=-sum(p for p in trades if p<0)
+              print(dict(years=years,variant="V6_55" if v6 else "S5",pnl=round(q[-1],2),realized=round(realized,2),dd=round(dd,2),trades=len(trades),winrate=round(sum(p>0 for p in trades)/max(1,len(trades))*100,2),pf=round(wins/losses,3) if losses else None,v6_exits=exits))
+          print("INDICATIVE reconstructed engine; close fills; no costs; no roll correction; flat start; open MTM included")
+          # Candidate rolls are calendar transitions, not confirmed contract switches.
+          q=df.loc["2021-11-16":].copy()
+          q["return"]=df.Close.pct_change()*100
+          q["month_start"]=q.index.to_period("M")!=q.index.to_series().shift().dt.to_period("M").to_numpy()
+          print("ADJ_CLOSE_MAX_DIFF",float((df.Close-df["Adj Close"]).abs().max()))
+          print("MONTH_START_RETURNS")
+          print(q.loc[q.month_start,["Close","return"]].round(5).to_string())
+          print("MEDIAN_ABS_RETURN_MONTH_START",q.loc[q.month_start,"return"].abs().median(),"OTHER",q.loc[~q.month_start,"return"].abs().median())
+          for sym in ["RBZ26.NYM","RBX26.NYM","RBJ26.NYM","RBJ25.NYM","RBF27.NYM","RBG27.NYM"]:
+              try:
+                  h=yf.Ticker(sym).history(period="max",interval="1d",auto_adjust=False,actions=False)
+                  print("CONTRACT",sym,len(h),str(h.index.min()),str(h.index.max()))
+              except Exception as e: print("CONTRACT_ERROR",sym,str(e))
+          # Broad grid, independent flat starts, no transaction costs.
+          import contextlib,io,ast
+          results=[]
+          for band in [1,2,2.5,3,4,5,6]:
+              for monthly in [False,True]:
+                  df["long"]=(((b.abs()<=band)&(df.s>0)&(df.s.shift()<=0))|((b.abs()>band)&(df.d>0)&(df.d.shift()<=0)))&(df.Close>df.ema)&(df.ml if monthly else True)
+                  df["short"]=(((b.abs()<=band)&(df.s<0)&(df.s.shift()>=0))|((b.abs()>band)&(df.d<0)&(df.d.shift()>=0)))&(df.Close<df.ema)&(df.ms if monthly else True)
+                  for pivot_on in [False,True]:
+                      for threshold in [None,.25,.35,.45,.55,.65,.75]:
+                          vals=[]
+                          for y in [1,3]:
+                              out=io.StringIO()
+                              with contextlib.redirect_stdout(out): run(y,threshold is not None,threshold or .55,pivot_on)
+                              v=eval(out.getvalue(),{"__builtins__":{},"np":np})
+                              vals.append(v)
+                          results.append((band,monthly,pivot_on,threshold,vals))
+          ranked=sorted(results,key=lambda z:min(v["pnl"]/max(1,abs(v["dd"])) for v in z[4]),reverse=True)
+          print("GRID_COUNT",len(results))
+          for row in ranked[:15]: print("GRID",row)
+          print("POSITIVE_BOTH",sum(all(v["pnl"]>0 for v in row[4]) for row in results))
+
+          PY

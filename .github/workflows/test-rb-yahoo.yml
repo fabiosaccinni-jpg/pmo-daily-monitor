@@ -1,0 +1,42 @@
+name: Test RB Yahoo Finance
+on:
+  push:
+    branches: [test-rb-download]
+    paths: ['.github/workflows/test-rb-yahoo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance pandas
+      - name: Validate RB history and calculate indicative PMO
+        run: |
+          python - <<'PY'
+          import yfinance as yf
+          import pandas as pd
+          import numpy as np
+          from datetime import datetime, timezone
+          df = yf.Ticker("RB=F").history(period="max", interval="1d", auto_adjust=False, actions=False, raise_errors=True)
+          print("Rows:", len(df), "Columns:", list(df.columns))
+          assert len(df) >= 1300, "Insufficient history"
+          assert df.index.is_monotonic_increasing and df.index.is_unique
+          assert df[["Open","High","Low","Close"]].notna().all().all()
+          assert np.isfinite(df[["Open","High","Low","Close"]].to_numpy()).all()
+          print("First:", df.index[0], "Last:", df.index[-1])
+          age=(datetime.now(timezone.utc).date()-df.index[-1].date()).days
+          assert 0 <= age <= 4, f"Stale data: {age} days"
+          # Latest row could still be provisional; print both latest and previous.
+          c=df.Close
+          roc=c.pct_change(fill_method=None)*100
+          black=roc.ewm(alpha=2/35,adjust=False).mean().mul(10).ewm(alpha=2/20,adjust=False).mean()
+          red=black.ewm(span=10,adjust=False).mean()
+          report=df[["Open","High","Low","Close","Volume"]].assign(PMO=black,Signal=red,EMA8=c.ewm(span=8,adjust=False).mean())
+          print(report.tail(8).to_string())
+          print("PASS: Yahoo download and indicative indicator calculation. Candle finality and roll adjustment not validated.")
+          PY

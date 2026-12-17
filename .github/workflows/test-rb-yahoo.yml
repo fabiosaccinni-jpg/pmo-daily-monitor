@@ -38,5 +38,14 @@ jobs:
           red=black.ewm(span=10,adjust=False).mean()
           report=df[["Open","High","Low","Close","Volume"]].assign(PMO=black,Signal=red,EMA8=c.ewm(span=8,adjust=False).mean())
           print(report.tail(8).to_string())
+          # Same indicator formula, candidate entry signals before monthly filter.
+          d=black-red
+          s=black.diff()
+          long=(((black.abs()<=2.5)&(s>0)&(s.shift()<=0))|((black.abs()>2.5)&(d>0)&(d.shift()<=0)))&(c>report.EMA8)
+          short=(((black.abs()<=2.5)&(s<0)&(s.shift()>=0))|((black.abs()>2.5)&(d<0)&(d.shift()>=0)))&(c<report.EMA8)
+          print("COMMON SAMPLE")
+          print(report.loc["2026-11-13":"2026-11-27",["Close","PMO","Signal","EMA8"]].round(6).to_string())
+          print("LONG_DATES", list(report.loc["2025-11-17":"2026-11-16"].index[long.loc["2025-11-17":"2026-11-16"]].strftime("%Y-%m-%d")))
+          print("SHORT_DATES", list(report.loc["2025-11-17":"2026-11-16"].index[short.loc["2025-11-17":"2026-11-16"]].strftime("%Y-%m-%d")))
           print("PASS: Yahoo download and indicative indicator calculation. Candle finality and roll adjustment not validated.")
           PY

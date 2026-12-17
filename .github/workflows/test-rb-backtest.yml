@@ -45,7 +45,7 @@ jobs:
           df["short"]=(((b.abs()<=2.5)&(df.s<0)&(df.s.shift()>=0))|((b.abs()>2.5)&(df.d<0)&(df.d.shift()>=0)))&(df.Close<df.ema)&df.ms
           def run(years,v6):
               end=pd.Timestamp("2026-11-16")
-              z=df.loc[df.index>end-pd.DateOffset(years=years)]
+              z=df.loc[df.index>=end-pd.DateOffset(years=years)]
               side=0; entry=0; peak=0; realized=0; curve=[0]; trades=[]; exits=0
               for t,a in z.iterrows():
                   c=a.Close

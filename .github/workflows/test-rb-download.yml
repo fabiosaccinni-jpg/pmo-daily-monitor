@@ -25,9 +25,15 @@ jobs:
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page(accept_downloads=True)
-              page.goto("https://trading-commodity.com/download/rb/", wait_until="domcontentloaded", timeout=60000)
-              with page.expect_download(timeout=90000) as event:
-                  page.get_by_role("button", name="Roll-adjusted CSV", exact=True).click(timeout=30000)
+              response = page.goto("https://trading-commodity.com/download/rb/", wait_until="domcontentloaded", timeout=60000)
+              print("HTTP:", response.status, "URL:", page.url, "TITLE:", page.title(), flush=True)
+              print("BODY:", page.locator("body").inner_text()[:2000], flush=True)
+              print("CONTROLS:", page.locator("button, a, input[type=button], input[type=submit]").all_text_contents()[:100], flush=True)
+              assert response.ok, "HTTP failure"
+              target = page.get_by_text("Roll-adjusted CSV", exact=False).filter(visible=True)
+              target.wait_for(timeout=20000)
+              with page.expect_download(timeout=60000) as event:
+                  target.click(timeout=15000)
               download = event.value
               assert download.suggested_filename == "RB_daily_roll-adjusted.csv", download.suggested_filename
               download.save_as("rb.csv")
